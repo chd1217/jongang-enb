@@ -67,7 +67,7 @@ export default function ProductPage() {
       </section>
 
       {/* 품질 관리 */}
-      <section className="soft-ch border-y border-hairline">
+      <section className="quality-ch border-y border-hairline">
         <div className="mx-auto max-w-[var(--maxw)] px-[var(--pad)] py-16 md:py-24">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
             <div>
@@ -83,7 +83,7 @@ export default function ProductPage() {
               </p>
             </div>
 
-            <ol className="relative border-t border-hairline">
+            <ol className="relative border-t border-hairline bg-white/55">
               <div
                 className="absolute top-10 bottom-10 left-6 hidden w-px bg-hairline-strong md:block"
                 aria-hidden

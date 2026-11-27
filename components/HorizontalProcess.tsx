@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { processSteps } from "@/lib/site";
-import { IconTruck, IconScreen, IconCrusher, IconCert, IconScale } from "./Icons";
+import transportPhoto from "@/public/about/transport-detail.jpg";
+import sortingPhoto from "@/public/about/waste-detail.jpg";
+import shreddingPhoto from "@/public/about/facility-detail.jpg";
+import inspectionPhoto from "@/public/about/process-detail.jpg";
+import shippingPhoto from "@/public/about/material-detail.jpg";
 
-const STEP_ICONS = [IconTruck, IconScreen, IconCrusher, IconCert, IconScale];
+const STEP_PHOTOS = [transportPhoto, sortingPhoto, shreddingPhoto, inspectionPhoto, shippingPhoto];
 
 /** PC 스크롤 진행 및 모바일 스냅 이동에 연동되는 5단계 공정. */
 export default function HorizontalProcess() {
@@ -62,25 +67,32 @@ export default function HorizontalProcess() {
   const active = mobile ? mobileActive : Math.min(processSteps.length - 1, Math.floor(p * processSteps.length));
 
   const cards = processSteps.map((s, i) => {
-    const Icon = STEP_ICONS[i] ?? IconCrusher;
+    const photo = STEP_PHOTOS[i];
     return (
       <article
         key={s.no}
-        className="corner card process-card flex h-full w-[82vw] shrink-0 flex-col p-7 sm:w-[400px] md:p-9 lg:w-[26vw] lg:min-w-[320px]"
+        className={`corner card process-card ${mobile ? "process-card-snap" : "process-card-scroll"} flex h-full w-[82vw] shrink-0 flex-col p-7 sm:w-[400px] lg:w-[26vw] lg:min-w-[320px]`}
         data-active={i === active}
         aria-current={i === active ? "step" : undefined}
       >
-        <div className="flex items-start justify-between pt-3">
+        <div className="process-card-heading flex items-start justify-between pt-3">
           <span className="process-number num text-[3.5rem] text-hairline">{s.no}</span>
           <span className="cap-xs text-mute">STEP</span>
         </div>
-        <div className="flex flex-1 items-center justify-center">
-          <Icon className="process-icon h-16 w-16 text-primary/15 md:h-20 md:w-20" />
+        <div className="process-card-photo">
+          <Image
+            src={photo}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 26vw, (min-width: 640px) 344px, 82vw"
+            placeholder="blur"
+            className="object-cover saturate-50"
+          />
         </div>
         <div>
-          <h3 className="d3 text-ink">{s.title}</h3>
-          <p className="p-md mt-4 text-body">{s.desc}</p>
-          <div className="mt-7 h-[3px] w-full bg-soft">
+          <h3 className="process-card-title text-ink">{s.title}</h3>
+          <p className="process-card-desc mt-4 text-body">{s.desc}</p>
+          <div className="process-card-progress mt-7 h-[3px] w-full bg-soft">
             <div
               className="h-[3px] bg-primary"
               style={{ width: `${((i + 1) / processSteps.length) * 100}%` }}
