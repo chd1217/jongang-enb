@@ -86,14 +86,14 @@ export default function Footer() {
           </div>
           <div>
             <p className="cap-xs text-white/50">서비스 지역</p>
-            <ul className="mt-4 grid max-w-sm grid-cols-3 gap-x-6 gap-y-3">
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
               {serviceAreas.slice(0, -1).map((a) => (
-                <li key={a} className="text-[13px] leading-6 text-white/60">
+                <li key={a} className="text-[13px] text-white/60">
                   {a}
                 </li>
               ))}
             </ul>
-            <p className="mt-5 inline-block max-w-full rounded-xs bg-primary px-4 py-2 text-[13px] leading-relaxed font-bold text-black">
+            <p className="mt-3 inline-block rounded-xs bg-primary px-3 py-1.5 text-[13px] font-bold text-black">
               {serviceNationwide}
             </p>
           </div>
