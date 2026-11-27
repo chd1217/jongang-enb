@@ -17,7 +17,7 @@ export const company = {
   bizNo: "307-81-14118",
   permitNo: "폐기물 수집·운반업 · 중간재활용업",
   wasteCode: "51-03-01 (폐합성수지류)",
-  tel: "041-858-9701~3",
+  tel: "041-858-9701",
   fax: "041-858-9704",
   email: "rainjo@wehago.com",
   /** 헤더·푸터에 표시하는 회사 대표 이메일. 견적 알림 수신 목록은 lib/email.ts에서 관리. */
@@ -27,7 +27,7 @@ export const company = {
   hours: "평일 08:30 – 17:30 (주말·공휴일 휴무)",
 } as const;
 
-/** tel: 링크용 — "041-858-9701~3" 같은 범위 표기에서 "~3"을 떼고 첫 번호만 남긴다. */
+/** 대표번호를 모바일 전화 연결에 사용할 숫자 형식으로 정규화한다. */
 export const telDial = company.tel.replace(/~.*$/, "").replace(/-/g, "");
 
 export const stats = [
