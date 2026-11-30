@@ -33,9 +33,9 @@ export default function Footer() {
                 <a href={`tel:${telDial}`} className="num block text-2xl text-white hover:text-primary">
                   {company.tel}
                 </a>
-                <div className="mt-3 grid grid-cols-[4rem_1fr] items-baseline gap-x-2">
-                  <span className="text-[12px] text-white/50">영업 상담</span>
-                  <a href={`tel:${salesTelDial}`} className="num text-[15px] text-white/70 hover:text-primary">
+                <div className="mt-4 flex flex-col items-start gap-2">
+                  <span className="text-[12px] text-white/50">견적 문의</span>
+                  <a href={`tel:${salesTelDial}`} className="num whitespace-nowrap text-[15px] text-white/70 hover:text-primary">
                     {company.salesTel}
                   </a>
                 </div>

@@ -37,7 +37,7 @@ export default function ContactPage() {
         <div className="grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-14">
           <div className="lg:sticky lg:top-32 lg:self-start">
             <Eyebrow>Direct</Eyebrow>
-            <p className="cap-xs mt-6 text-mute">견적·반입 상담 · 영업 직통</p>
+            <p className="cap-xs mt-6 text-mute">견적·반입 상담</p>
             <a
               href={`tel:${salesTelDial}`}
               className="num mt-2 block text-[clamp(1.75rem,3.4vw,2.5rem)] text-ink hover:text-accent"
