@@ -434,7 +434,7 @@ export default function Home() {
               추가 문의 사항은 전화 상담을 통해 언제든 친절하게 안내받으실 수 있습니다.
             </p>
             <a href={`tel:${salesTelDial}`} className="rv btn btn-outline mt-6" data-d="260">
-              영업 담당자 연결
+              담당자 연결
               <Arrow />
             </a>
           </div>
@@ -449,7 +449,7 @@ export default function Home() {
         title="물량과 품목만 알려주시면, 24시간 내에 단가와 배차 일정을 회신드립니다."
         href="/contact"
         cta="온라인 견적 문의"
-        secondary={{ label: "영업 담당자 연결", href: `tel:${salesTelDial}` }}
+        secondary={{ label: "담당자 연결", href: `tel:${salesTelDial}` }}
       />
 
       {/* ═══ SEO / 요약 ═══ */}
