@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { company, nav, serviceAreas, serviceNationwide, telDial, wasteTypes } from "@/lib/site";
+import { company, nav, serviceAreas, serviceNationwide, telDial, salesTelDial, wasteTypes } from "@/lib/site";
 import Logo from "./Logo";
 
 export default function Footer() {
@@ -28,11 +28,17 @@ export default function Footer() {
 
           <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
             <div>
-              <dt className="cap-xs text-white/50">Tel</dt>
-              <dd className="num mt-2 text-2xl text-white">
-                <a href={`tel:${telDial}`} className="hover:text-primary">
+              <dt className="cap-xs text-white/50">대표전화</dt>
+              <dd className="mt-2">
+                <a href={`tel:${telDial}`} className="num block text-2xl text-white hover:text-primary">
                   {company.tel}
                 </a>
+                <div className="mt-3 grid grid-cols-[4rem_1fr] items-baseline gap-x-2">
+                  <span className="text-[12px] text-white/50">영업 상담</span>
+                  <a href={`tel:${salesTelDial}`} className="num text-[15px] text-white/70 hover:text-primary">
+                    {company.salesTel}
+                  </a>
+                </div>
               </dd>
             </div>
             <div>

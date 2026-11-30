@@ -18,6 +18,7 @@ export const company = {
   permitNo: "폐기물 수집·운반업 · 중간재활용업",
   wasteCode: "51-03-01 (폐합성수지류)",
   tel: "041-858-9701",
+  salesTel: "010-8424-1797",
   fax: "041-858-9704",
   email: "rainjo@wehago.com",
   /** 헤더·푸터에 표시하는 회사 대표 이메일. 견적 알림 수신 목록은 lib/email.ts에서 관리. */
@@ -29,6 +30,9 @@ export const company = {
 
 /** 대표번호를 모바일 전화 연결에 사용할 숫자 형식으로 정규화한다. */
 export const telDial = company.tel.replace(/~.*$/, "").replace(/-/g, "");
+
+/** 견적·반입 상담용 영업 직통번호. 대표번호와 별도로 관리한다. */
+export const salesTelDial = company.salesTel.replace(/-/g, "");
 
 export const stats = [
   {
@@ -221,7 +225,16 @@ export const news: {
   date: string;
   title: string;
   excerpt: string;
+  contact?: "sales";
 }[] = [
+  {
+    id: "notice-06",
+    category: "공지사항",
+    date: "2026-11-30",
+    title: "동절기 운영시간 안내",
+    excerpt: "동절기에는 평일 08:30~17:30 운영합니다. 방문 및 반입 일정에 참고해 주십시오.",
+    contact: "sales",
+  },
   {
     id: "notice-05",
     category: "공지사항",
@@ -465,6 +478,11 @@ export const directions = [
 
 /* 뉴스 본문 (상세 페이지) */
 export const newsBody: Record<string, string[]> = {
+  "notice-06": [
+    "동절기 운영시간은 평일 08:30~17:30입니다. 주말 및 공휴일은 휴무입니다.",
+    "반입 일정 및 견적 상담은 영업팀으로 문의해 주십시오.",
+    "이용에 참고해 주시기 바라며, 올 한 해 함께해 주신 거래처 여러분께 감사드립니다.",
+  ],
   "notice-05": [
     "중앙이엔비는 반입부터 출하까지 전 처리 이력을 올바로시스템에 실시간으로 등록합니다.",
     "폐기물 인계·인수 내역부터 계량증명서, 재활용확인서까지 전산으로 연동해 배출자의 법적 리스크를 줄여드립니다.",

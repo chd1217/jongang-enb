@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import { CtaStrip, Arrow } from "@/components/ui";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
-import { news, newsBody, company, telDial } from "@/lib/site";
+import { news, newsBody, company, telDial, salesTelDial } from "@/lib/site";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -30,6 +30,8 @@ export default async function NewsDetailPage({ params }: Params) {
 
   const item = news[index];
   const body = newsBody[item.id] ?? [item.excerpt];
+  const inquiryPhone = item.contact === "sales" ? company.salesTel : company.tel;
+  const inquiryDial = item.contact === "sales" ? salesTelDial : telDial;
   const prev = news[index - 1];
   const next = news[index + 1];
 
@@ -84,9 +86,9 @@ export default async function NewsDetailPage({ params }: Params) {
 
           <div className="mt-14 border-t border-hairline pt-8">
             <p className="p-sm text-mute">
-              본 내용에 대한 문의는 대표번호{" "}
-              <a href={`tel:${telDial}`} className="font-bold accent">
-                {company.tel}
+              본 내용에 대한 문의는 {item.contact === "sales" ? "영업팀" : "대표번호"}{" "}
+              <a href={`tel:${inquiryDial}`} className="font-bold accent">
+                {inquiryPhone}
               </a>{" "}
               또는{" "}
               <a href={`mailto:${company.email}`} className="font-bold accent">

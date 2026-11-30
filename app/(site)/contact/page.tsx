@@ -4,11 +4,11 @@ import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/Faq";
 import { Eyebrow, MaskHeading } from "@/components/ui";
 import { BreadcrumbJsonLd, FaqJsonLd } from "@/components/JsonLd";
-import { company, serviceAreas, serviceNationwide, telDial } from "@/lib/site";
+import { company, serviceAreas, serviceNationwide, telDial, salesTelDial } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "문의하기",
-  description: `폐기물 반입 단가, 배차 일정, 맞춤형 파쇄품 공급 문의. 대표전화 ${company.tel}. 현장 주소·품목·물량·희망일만 알려주시면 회신드립니다.`,
+  description: `폐기물 반입 단가, 배차 일정, 맞춤형 파쇄품 공급 문의. 영업 상담 ${company.salesTel}. 현장 주소·품목·물량·희망일만 알려주시면 회신드립니다.`,
 };
 
 const steps = [
@@ -37,13 +37,19 @@ export default function ContactPage() {
         <div className="grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-14">
           <div className="lg:sticky lg:top-32 lg:self-start">
             <Eyebrow>Direct</Eyebrow>
-            <p className="cap-xs mt-6 text-mute">대표전화</p>
+            <p className="cap-xs mt-6 text-mute">견적·반입 상담 · 영업 직통</p>
             <a
-              href={`tel:${telDial}`}
+              href={`tel:${salesTelDial}`}
               className="num mt-2 block text-[clamp(1.75rem,3.4vw,2.5rem)] text-ink hover:text-accent"
             >
-              {company.tel}
+              {company.salesTel}
             </a>
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-mute">
+              <span>대표전화</span>
+              <a href={`tel:${telDial}`} className="font-semibold text-body hover:text-accent">
+                {company.tel}
+              </a>
+            </p>
 
             <dl className="mt-8 border-t border-hairline">
               {[

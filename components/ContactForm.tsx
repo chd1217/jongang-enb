@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { preparePhoto } from "@/lib/prepare-photo";
 import { MAX_PHOTOS } from "@/lib/photo-limits";
-import { company, telDial, wasteTypes } from "@/lib/site";
+import { company, salesTelDial, wasteTypes } from "@/lib/site";
 import { Arrow } from "./ui";
 
 type Form = {
@@ -293,8 +293,8 @@ export default function ContactForm() {
       {sent && (
         <p role="status" className="mt-6 border-l-2 border-primary bg-soft px-4 py-3 text-[14px] text-body">
           문의가 정상적으로 접수됐습니다. 확인이 늦어지면{" "}
-          <a href={`tel:${telDial}`} className="font-bold accent">
-            {company.tel}
+          <a href={`tel:${salesTelDial}`} className="font-bold accent">
+            영업팀 {company.salesTel}
           </a>{" "}
           로 연락 주십시오.
         </p>
