@@ -296,6 +296,17 @@ body {
 .site-header[data-compact="true"] .utility-bar:not(:focus-within) { margin-top: -2rem; }
 .site-header[data-compact="true"] .nav-inner { height: 3.5rem; }
 .site-header[data-compact="true"] .nav-logo { transform: scale(.9); }
+@media (max-width: 359px) {
+  .site-header .nav-inner { padding-inline: 14px; }
+  .site-header .nav-logo,
+  .site-header .nav-inner > div { gap: 6px; }
+  .site-header .nav-logo .cap-xs { font-size: 9px; }
+  .site-header .btn-sm {
+    padding-inline: 9px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
 .reading-progress {
   position: absolute;
   inset: auto 0 0;
