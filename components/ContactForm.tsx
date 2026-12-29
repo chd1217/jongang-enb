@@ -243,7 +243,7 @@ export default function ContactForm() {
 
       <fieldset className="mt-6 border-t border-hairline pt-6" disabled={sending || preparing}>
         <legend className="cap-xs pr-3 text-mute">현장·폐기물 사진 <span className="font-normal">(선택)</span></legend>
-        <p id="photo-help" className="p-sm text-mute">품목과 성상을 확인할 수 있는 사진을 첨부해 주십시오.</p>
+        <p id="photo-help" className="p-sm text-mute">폐기물의 전체 모습과 이물질 혼입 상태를 확인할 수 있는 사진을 첨부해 주시면 보다 정확한 상담이 가능합니다.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
             ref={photoInputRef}

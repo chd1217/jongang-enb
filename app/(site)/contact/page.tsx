@@ -12,10 +12,11 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { no: "01", t: "문의 접수", d: "전화 또는 온라인 양식으로 현장 정보를 알려주십시오." },
-  { no: "02", t: "단가 · 일정 회신", d: "영업일 기준 24시간 이내에 반입 단가와 배차 가능일을 회신합니다." },
-  { no: "03", t: "배차 · 반입", d: "확정된 일정에 차량을 배차하고 계량·검수 후 처리합니다." },
-  { no: "04", t: "서류 발송", d: "계량증명서와 재활용확인서를 발급해 담당자께 전달합니다." },
+  { no: "01", t: "문의 접수", d: "전화 또는 온라인을 통해 현장 정보를 접수합니다." },
+  { no: "02", t: "반입 검토", d: "폐기물의 종류와 성상, 물량을 확인합니다." },
+  { no: "03", t: "견적 및 일정 협의", d: "반입 단가와 운송 방식, 일정을 협의합니다." },
+  { no: "04", t: "반입 및 처리", d: "협의한 일정에 따라 계근과 검수를 거쳐 처리합니다." },
+  { no: "05", t: "서류 발급", d: "처리 단계에 따라 관련 서류를 발급합니다." },
 ];
 
 export default function ContactPage() {
@@ -26,8 +27,8 @@ export default function ContactPage() {
 
       <PageHero
         eyebrow="Contact"
-        title="물량과 품목만 알려주시면 됩니다"
-        desc="현장 주소 · 폐기물 품목 · 예상 물량 · 반출 희망일. 이 네 가지면 영업일 기준 24시간 이내에 단가와 배차 일정을 회신드립니다."
+        title="반입 및 견적 문의"
+        desc="현장 위치와 폐기물의 종류, 예상 물량, 반출 희망일을 알려주시면 담당자가 검토 후 반입 가능 여부와 견적을 안내해 드립니다."
         crumbs={[{ label: "문의하기", href: "/contact" }]}
         bgImage="/about/contact-detail.jpg"
       />
@@ -96,7 +97,7 @@ export default function ContactPage() {
           <Eyebrow>How it works</Eyebrow>
           <MaskHeading className="d2 mt-6 text-ink" lines={[<>문의부터 처리까지</>]} />
 
-          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((s, i) => (
               <li key={s.no} className="corner card rv p-7" data-d={i * 70}>
                 <span className="num mt-4 block text-[1.75rem] text-hairline">{s.no}</span>

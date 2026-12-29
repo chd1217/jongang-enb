@@ -30,7 +30,7 @@ export default function Hero() {
 
       <div className="mx-auto grid max-w-[var(--maxw)] gap-12 px-[var(--pad)] py-12 md:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
         {/* 카피 */}
-        <div>
+        <div className="min-w-0 [container-type:inline-size]">
           <div className="rv flex items-center gap-3" data-d="60">
             <span className="eyebrow-marker block h-3 w-3 bg-primary" />
             <span className="cap accent">
@@ -38,20 +38,17 @@ export default function Hero() {
             </span>
           </div>
 
-          <h1 className="d1 mt-7 text-white">
+          <h1 className="d1 mt-7 text-white" style={{ fontSize: "clamp(1.5rem, min(8vw, 8.3cqi), 5.75rem)" }}>
             <span className="mask-line" data-d="120">
-              <span className="block text-white/35">정식 허가,</span>
+              <span className="block text-white/35">폐기물의 끝에서,</span>
             </span>
             <span className="mask-line" data-d="240">
-              <span className="block">투명한 기록,</span>
-            </span>
-            <span className="mask-line" data-d="340">
-              <span className="block">확실한 처리</span>
+              <span className="block">자원의 시작을 만듭니다.</span>
             </span>
           </h1>
 
           <ul className="rv mt-8 flex flex-wrap gap-x-8 gap-y-3" data-d="420">
-            {["정식 허가 2종 보유", "올바로시스템 연동", "수요처 맞춤 규격 파쇄"].map((t) => (
+            {["수집·운반 및 중간재활용 허가 보유", "올바로시스템 처리 이력 관리", "수요처별 규격 파쇄품 생산"].map((t) => (
               <li key={t} className="flex items-center gap-2 text-[13.5px] text-white/60">
                 <span className="block h-1.5 w-1.5 bg-primary" />
                 {t}
@@ -60,15 +57,15 @@ export default function Hero() {
           </ul>
 
           <p className="rv p-lg mt-6 max-w-xl text-white/70" data-d="480">
-            수집·운반업·중간재활용업 허가를 모두 보유했습니다.{" "}
+            1999년부터 중앙이엔비는 폐기물을 수집·운반하고 선별과 파쇄를 거쳐{" "}
             <strong className="font-bold text-white">
-              반입부터 출하까지 올바로시스템으로 전 과정을 기록합니다.
+              산업 현장에 다시 쓰일 자원으로 만들어 왔습니다.
             </strong>
           </p>
 
           <div className="rv mt-9 flex flex-wrap gap-3" data-d="560">
             <Link href="/contact" className="btn btn-primary">
-              간편 반입·견적 문의
+              반입·견적 문의
               <Arrow />
             </Link>
             <Link href="/business" className="btn btn-on-dark">

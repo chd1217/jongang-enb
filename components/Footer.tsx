@@ -17,9 +17,9 @@ export default function Footer() {
               </div>
             </div>
             <p className="p-md mt-6 max-w-lg text-white/70">
-              폐기물 수집·운반 · 중간재활용 · 맞춤형 파쇄품 공급.
+              폐기물 수집·운반 및 중간재활용 전문기업
               <br />
-              반입 검수부터 출하까지 한 회사에서 처리합니다.
+              1999년부터 자원순환의 한 길을 걸어오고 있습니다.
             </p>
             <Link href="/contact" className="btn btn-primary mt-7">
               견적 문의하기

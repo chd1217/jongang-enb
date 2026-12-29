@@ -67,7 +67,7 @@ export default function EquipmentPage() {
         eyebrow="Capacity"
         title="현장 물량과 반입 주기를 알려주시면 맞춤 견적을 안내해 드립니다."
         href="/contact"
-        cta="맞춤 견적 신청하기"
+        cta="견적 문의"
       />
 
       <NextLink href="/news" label="Next" title="회사소식 보기" />

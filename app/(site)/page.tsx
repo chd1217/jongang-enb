@@ -44,12 +44,9 @@ export default function Home() {
             className="d2 text-ink"
             lines={[
               <>
-                <span className="accent">말</span>
-                <span className="text-stone">보다 </span>
-                <span className="accent">공정</span>
-                <span className="text-stone">으로,</span>
+                <span className="accent">현장에서 쌓아온</span> <span className="text-stone">경험,</span>
               </>,
-              <>현장에서 다져온 확실한 처리의 정석</>,
+              <>변함없이 지켜온 원칙</>,
             ]}
           />
 
@@ -58,8 +55,7 @@ export default function Home() {
             style={{ borderLeftColor: "var(--color-primary)" }}
           >
             <p className="rv p-lg text-body" data-d="0">
-              반입 계근대 진입부터 최종 규격 출하까지, 중앙이엔비의 모든 라인은 타협 없는
-              원칙으로 움직입니다.
+              1999년부터 중앙이엔비는 폐기물 수집·운반과 중간재활용 사업을 이어오고 있습니다.
             </p>
             <p className="rv p-lg mt-5 text-body" data-d="140">
               철저한 2단계 불순물 선별과 고성능 파쇄 시스템, 올바로 100% 실시간 전산 연동으로{" "}
@@ -115,9 +111,9 @@ export default function Home() {
             <MaskHeading
               className="d2 text-ink"
               lines={[
-                <>현장에 필요한 전부를,</>,
+                <>폐기물 수집부터</>,
                 <>
-                  <span className="accent">한 회사</span>에서
+                  <span className="accent">자원화</span>까지
                 </>,
               ]}
             />
@@ -126,8 +122,7 @@ export default function Home() {
               style={{ borderLeftColor: "var(--color-primary)" }}
               data-d="200"
             >
-              수집·운반업과 중간재활용업 허가를 함께 보유해, 반입 상담부터 중간재활용,
-              맞춤형 파쇄품 공급까지 한 창구에서 조율합니다.
+              폐기물의 수집·운반과 중간재활용을 수행하며, 선별과 파쇄 공정을 거쳐 생산한 파쇄품을 수요처에 공급합니다.
             </p>
           </div>
 
@@ -446,10 +441,10 @@ export default function Home() {
       {/* ═══ 12. CTA ═══ */}
       <CtaStrip
         eyebrow="Contact"
-        title="물량과 품목만 알려주시면, 24시간 내에 단가와 배차 일정을 회신드립니다."
+        title={<>반입 및 견적 문의<span className="p-md mt-3 block font-normal text-white/80">현장 위치와 폐기물의 종류, 예상 물량을 알려주시면 담당자가 검토 후 안내해 드립니다.</span></>}
         href="/contact"
         cta="온라인 견적 문의"
-        secondary={{ label: "담당자 연결", href: `tel:${salesTelDial}` }}
+        secondary={{ label: "전화 상담", href: `tel:${salesTelDial}` }}
       />
 
       {/* ═══ SEO / 요약 ═══ */}
