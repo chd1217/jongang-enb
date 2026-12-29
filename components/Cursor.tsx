@@ -37,65 +37,88 @@ export default function Cursor() {
   const ring = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (!fine) return;
-
-    document.documentElement.classList.add("hide-cursor");
-
-    const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const fine = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const root = document.documentElement;
+    const point = dot.current;
+    const outline = ring.current;
+    if (!point || !outline) return;
+    const target = { x: 0, y: 0 };
     const pos = { ...target };
     let scale = 1;
     let scaleTarget = 1;
     let raf = 0;
-    let frame = 0;
-    let dark: boolean | null = null;
-
-    const onMove = (e: MouseEvent) => {
+    let visible = false;
+    let dirty = false;
+    let dark: boolean | undefined;
+    const hide = () => {
+      root.classList.remove("hide-cursor");
+      cancelAnimationFrame(raf);
+      raf = 0;
+      visible = false;
+    };
+    const draw = () => {
+      raf = 0;
+      if (dirty) {
+        dirty = false;
+        const el = document.elementFromPoint(target.x, target.y);
+        if (!el || el.closest("input,textarea,select,[contenteditable]:not([contenteditable=false])")) {
+          hide();
+          return;
+        }
+        scaleTarget = el.closest("a,button,[role=button],[data-cursor]") ? 1.8 : 1;
+        const next = isDark(backdropOf(el));
+        if (next !== dark) {
+          dark = next;
+          const color = dark ? DARK : LIGHT;
+          point.style.setProperty("--c", color);
+          outline.style.setProperty("--c", color);
+        }
+      }
+      pos.x += (target.x - pos.x) * 0.29;
+      pos.y += (target.y - pos.y) * 0.29;
+      scale += (scaleTarget - scale) * 0.24;
+      const settled = Math.abs(pos.x - target.x) + Math.abs(pos.y - target.y) < 0.15 &&
+        Math.abs(scaleTarget - scale) < 0.005;
+      if (settled) {
+        Object.assign(pos, target);
+        scale = scaleTarget;
+      }
+      point.style.transform = `translate3d(${target.x - 3}px,${target.y - 3}px,0)`;
+      outline.style.transform = `translate3d(${pos.x - 14}px,${pos.y - 14}px,0) scale(${scale})`;
+      outline.style.borderRadius = scaleTarget > 1 ? "24%" : "0";
+      if (!visible) {
+        root.classList.add("hide-cursor");
+        visible = true;
+      }
+      if (!settled) raf = requestAnimationFrame(draw);
+    };
+    const refresh = () => {
+      dirty = true;
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!fine.matches || e.pointerType !== "mouse") {
+        if (visible || raf) hide();
+        return;
+      }
       target.x = e.clientX;
       target.y = e.clientY;
-      const el = e.target as HTMLElement | null;
-      scaleTarget = el?.closest?.(
-        'a, button, input, textarea, select, [role="button"], [data-cursor]',
-      )
-        ? 3
-        : 1;
+      if (!visible) Object.assign(pos, target);
+      refresh();
     };
-
-    const paint = (next: boolean) => {
-      if (next === dark) return;
-      dark = next;
-      const color = next ? DARK : LIGHT;
-      dot.current?.style.setProperty("--c", color);
-      ring.current?.style.setProperty("--c", color);
-    };
-
-    const loop = () => {
-      pos.x += (target.x - pos.x) * 0.17;
-      pos.y += (target.y - pos.y) * 0.17;
-      scale += (scaleTarget - scale) * 0.14;
-
-      if (dot.current) {
-        dot.current.style.transform = `translate3d(${target.x - 3}px, ${target.y - 3}px, 0)`;
-      }
-      if (ring.current) {
-        ring.current.style.transform = `translate3d(${pos.x - 14}px, ${pos.y - 14}px, 0) scale(${scale.toFixed(3)})`;
-      }
-
-      // 배경 판정은 6프레임(약 10회/초)마다 — elementFromPoint 비용 절감
-      if (++frame % 6 === 0) {
-        paint(isDark(backdropOf(document.elementFromPoint(target.x, target.y))));
-      }
-
-      raf = requestAnimationFrame(loop);
-    };
-
-    window.addEventListener("mousemove", onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
-
+    const onScroll = () => { if (visible) refresh(); };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("blur", hide);
+    document.addEventListener("pointerleave", hide);
+    fine.addEventListener("change", hide);
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(raf);
-      document.documentElement.classList.remove("hide-cursor");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("blur", hide);
+      document.removeEventListener("pointerleave", hide);
+      fine.removeEventListener("change", hide);
+      hide();
     };
   }, []);
 

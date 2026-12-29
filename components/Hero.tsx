@@ -8,7 +8,7 @@ import { company, impactStats, news } from "@/lib/site";
 /** 히어로 — 블랙 챕터. 좌: 클레임 카피 / 우: 공정 링 그래픽. */
 export default function Hero() {
   return (
-    <section className="dark-ch relative overflow-hidden pt-8 md:pt-24">
+    <section className="dark-ch relative overflow-hidden pt-16 md:pt-24">
       {/* 뉴스 티커 */}
       <div className="border-y border-hairline-strong/60 bg-elevated py-2.5">
         <Marquee

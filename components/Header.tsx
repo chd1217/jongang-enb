@@ -2,29 +2,75 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { company, nav, telDial } from "@/lib/site";
 import Logo from "./Logo";
 
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const progress = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    let previous = window.scrollY;
+    let anchor = previous;
+    let direction = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const distance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, distance));
+      if (progress.current) {
+        progress.current.style.transform = `scaleX(${distance ? y / distance : 0})`;
+      }
+      setScrolled(y > 8);
+      // Track reversals from the nearest peak or trough, ignoring touchpad jitter.
+      const step = Math.sign(y - previous);
+      if (step && step !== direction) {
+        direction = step;
+        anchor = previous;
+      }
+      if (y <= 48 || (direction < 0 && anchor - y > 24)) setCompact(false);
+      else if (direction > 0 && y > 100 && y - anchor > 24) setCompact(true);
+      previous = y;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const size = new ResizeObserver(schedule);
+    size.observe(document.body);
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      size.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setHovered(null);
+  }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => { if (wide.matches) setOpen(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    wide.addEventListener("change", close);
+    document.addEventListener("keydown", escape);
     return () => {
-      document.body.style.overflow = "";
+      wide.removeEventListener("change", close);
+      document.removeEventListener("keydown", escape);
+      document.body.style.overflow = previous;
     };
   }, [open]);
 
@@ -35,9 +81,9 @@ export default function Header() {
 
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-100">
+      <div className="site-header fixed inset-x-0 top-0 z-100" data-compact={compact && !open}>
         {/* 유틸리티 바 — 32px 블랙 */}
-        <div className="hidden h-8 bg-black md:block">
+        <div className="utility-bar hidden h-8 bg-black md:block">
           <div className="mx-auto flex h-full max-w-[var(--maxw)] items-center justify-between px-[var(--pad)] text-[12px] text-white/70">
             <p>{company.hours}</p>
             <div className="flex items-center gap-6">
@@ -63,8 +109,8 @@ export default function Header() {
             scrolled ? "shadow-[0_0_5px_0_rgba(0,0,0,0.3)]" : ""
           }`}
         >
-          <div className="mx-auto flex h-16 max-w-[var(--maxw)] items-center justify-between px-[var(--pad)]">
-            <Link href="/" className="flex items-center gap-2.5" aria-label={company.nameKo}>
+          <div className="nav-inner mx-auto flex h-16 max-w-[var(--maxw)] items-center justify-between px-[var(--pad)]">
+            <Link href="/" className="nav-logo flex items-center gap-2.5" aria-label={company.nameKo}>
               <Logo size={36} priority className="h-9 w-9" />
               <span className="flex flex-col leading-none">
                 <span className="text-[17px] font-bold tracking-[-0.045em] text-ink">
@@ -149,15 +195,21 @@ export default function Header() {
             </div>
           </div>
         </header>
+        <div ref={progress} className="reading-progress" aria-hidden="true" />
       </div>
 
       {/* 모바일 드로어 */}
       <div
+        inert={!open}
+        data-lenis-prevent=""
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) setOpen(false);
+        }}
         className={`fixed inset-0 z-90 bg-white transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex h-full flex-col overflow-y-auto px-[var(--pad)] pt-20 pb-10">
+        <div className="flex h-full flex-col overflow-y-auto px-[var(--pad)] pt-20 pb-10 md:pt-28">
           <nav className="flex-1">
             {nav.map((item, i) => (
               <div key={item.href} className="border-b border-hairline py-4">

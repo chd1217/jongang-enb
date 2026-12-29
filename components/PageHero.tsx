@@ -17,7 +17,7 @@ export default function PageHero({ eyebrow, title, desc, crumbs = [], bgImage, b
   return (
     <>
       <section
-        className={`dark-ch pt-8 md:pt-24 ${bgImage ? "photo-hero relative isolate overflow-hidden" : ""}`}
+        className={`dark-ch pt-16 md:pt-24 ${bgImage ? "photo-hero relative isolate overflow-hidden" : ""}`}
       >
         {bgImage && (
           <>

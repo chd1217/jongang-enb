@@ -227,7 +227,7 @@ body {
 .mask-line > span {
   display: block;
   transform: translateY(110%);
-  transition: transform 1.2s var(--ease-expo);
+  transition: transform 0.9s var(--ease-expo);
   transition-delay: var(--d, 0ms);
   will-change: transform;
 }
@@ -238,10 +238,10 @@ body {
 
 .rv {
   opacity: 0;
-  transform: translateY(var(--reveal-distance, 28px));
+  transform: translateY(var(--reveal-distance, 18px));
   transition:
-    opacity 1.15s var(--ease-expo),
-    transform 1.15s var(--ease-expo);
+    opacity 0.75s var(--ease-expo),
+    transform 0.75s var(--ease-expo);
   transition-delay: var(--d, 0ms);
 }
 .rv.is-in {
@@ -252,7 +252,7 @@ body {
 .rv-rule {
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 1.2s var(--ease-expo);
+  transition: transform 0.9s var(--ease-expo);
   transition-delay: var(--d, 0ms);
 }
 .rv-rule.is-in {
@@ -281,6 +281,61 @@ body {
 
 /* ====================  모션 유틸  ==================== */
 
+/* 고정 메뉴는 문서 높이를 바꾸지 않고 접힌다. */
+.site-header .utility-bar {
+  overflow: hidden;
+  transition: margin-top .28s var(--ease-expo);
+}
+.site-header .nav-inner {
+  transition: height .28s var(--ease-expo);
+}
+.site-header .nav-logo {
+  transform-origin: left center;
+  transition: transform .28s var(--ease-expo);
+}
+.site-header[data-compact="true"] .utility-bar:not(:focus-within) { margin-top: -2rem; }
+.site-header[data-compact="true"] .nav-inner { height: 3.5rem; }
+.site-header[data-compact="true"] .nav-logo { transform: scale(.9); }
+.reading-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--color-primary);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@keyframes orbit-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes orbit-travel {
+  0%, 8% { transform: rotate(0); }
+  100% { transform: rotate(var(--step-angle)); }
+}
+@keyframes orbit-ripple {
+  from { opacity: .8; transform: scale(.85); }
+  to { opacity: 0; transform: scale(2.35); }
+}
+.orbit-shell, .orbit-spark {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.orbit-shell { animation: orbit-spin 40s linear infinite; }
+.orbit-spark { animation: orbit-travel 1.6s cubic-bezier(.45,0,.45,1) both; }
+.orbit-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-ripple 1.4s ease-out both;
+}
+.process-orbit[data-running="false"] :is(.orbit-shell, .orbit-spark, .orbit-pulse) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-shell, .orbit-spark, .orbit-pulse { animation: none; }
+  .orbit-spark, .orbit-pulse { display: none; }
+}
+
 @keyframes marquee-x {
   from {
     transform: translate3d(0, 0, 0);
@@ -296,7 +351,8 @@ body {
 .mq-rev {
   animation-direction: reverse;
 }
-.mq-pause:hover .mq {
+.mq-pause:hover .mq,
+.mq-pause:focus-within .mq {
   animation-play-state: paused;
 }
 
@@ -383,8 +439,8 @@ body {
     background-color 0.28s ease,
     color 0.28s ease,
     border-color 0.28s ease,
-    opacity 1.15s var(--ease-expo),
-    transform 1.15s var(--ease-expo);
+    opacity 0.75s var(--ease-expo),
+    transform 0.75s var(--ease-expo);
 }
 .btn-sm {
   min-height: 40px;
@@ -434,8 +490,8 @@ body {
   color: var(--color-accent);
   transition:
     gap 0.35s var(--ease-expo),
-    opacity 1.15s var(--ease-expo),
-    transform 1.15s var(--ease-expo);
+    opacity 0.75s var(--ease-expo),
+    transform 0.75s var(--ease-expo);
 }
 .dark-ch .btn-ghost {
   color: var(--color-accent-on-dark);
@@ -477,8 +533,8 @@ button.corner:hover::before {
   transition:
     border-color 0.3s ease,
     background-color 0.3s ease,
-    opacity 1.15s var(--ease-expo),
-    transform 1.15s var(--ease-expo);
+    opacity 0.75s var(--ease-expo),
+    transform 0.75s var(--ease-expo);
 }
 .card:hover {
   border-color: var(--color-primary);
@@ -563,13 +619,19 @@ button.card:focus-visible {
 .cursor-ring {
   background: transparent;
   border: 1px solid var(--c, var(--color-cursor-light));
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, border-radius .22s ease;
+}
+html:not(.hide-cursor) .cursor-dot {
+  visibility: hidden;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hide-cursor,
   .hide-cursor * {
     cursor: none;
+  }
+  .hide-cursor :is(input, textarea, select, [contenteditable]) {
+    cursor: auto;
   }
 }
 
@@ -639,8 +701,41 @@ a.card:focus-visible .btn-ghost svg {
   transform: translateX(3px);
 }
 
+.process-stage {
+  padding-top: 104px;
+  gap: clamp(18px, 3vh, 40px);
+}
+.process-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transform-origin: left center;
+  transform: scaleX(var(--process-progress, 0));
+}
+.process-stop:hover > span:last-child,
+.process-stop[aria-current="step"] > span:last-child {
+  color: var(--color-accent);
+}
+.process-stop[aria-current="step"] > span:first-child {
+  outline: 1px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.process-snap { scroll-padding-inline: var(--pad); }
+@media (min-width: 640px) {
+  .process-snap {
+    padding-inline: calc(50% - 200px);
+    scroll-padding-inline: calc(50% - 200px);
+  }
+}
 .card.process-card {
-  transition: background-color .3s ease, border-color .3s ease;
+  transition: background-color .3s ease, border-color .3s ease, transform .4s var(--ease-expo);
+}
+.process-card-photo img {
+  filter: grayscale(.9) brightness(.9);
+  transition: filter .48s ease;
+}
+.process-card[data-active="true"] .process-card-photo img { filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .process-card[data-active="true"] { transform: scale(1.015); }
 }
 .process-card[data-active="true"] {
   background: #f3f8f1;

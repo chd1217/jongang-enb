@@ -1,78 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { processSteps } from "@/lib/site";
 
-const NODES = [
-  { label: "수집 · 운반", short: "01" },
-  { label: "반입 선별", short: "02" },
-  { label: "고효율 파쇄", short: "03" },
-  { label: "정밀 검수", short: "04" },
-  { label: "출하", short: "05" },
-];
+const count = processSteps.length;
+const R = 128;
+const cx = 180;
+const cy = 180;
 
-/** 히어로 그래픽 — 자원순환 공정 링. 노드가 순차적으로 점등된다. */
 export default function HeroRing() {
-  const [active, setActive] = useState(0);
-
+  const root = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [step, setStep] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const active = hovered ?? step;
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setActive((v) => (v + 1) % NODES.length), 1600);
-    return () => clearInterval(id);
+    const el = root.current;
+    if (!el) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const update = () => setPlaying(visible && !document.hidden && !reduced.matches);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(el);
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+    };
   }, []);
 
-  const R = 128;
-  const cx = 180;
-  const cy = 180;
-
   return (
-    <div className="relative aspect-square w-full max-w-[420px]">
-      <svg viewBox="0 0 360 360" className="h-full w-full overflow-visible">
-        {/* 외곽 회전 대시 링 — 심볼 블루 */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={168}
-          fill="none"
-          stroke="#1f7fd6"
-          strokeWidth="1.5"
-          strokeDasharray="2 8"
-          style={{ transformOrigin: "180px 180px", animation: "spin-ring 40s linear infinite" }}
-        />
-        <circle cx={cx} cy={cy} r={152} fill="none" stroke="#333" strokeWidth="1" />
-        <circle
-          cx={cx}
-          cy={cy}
-          r={R}
-          fill="none"
-          stroke="#5e5e5e"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-        />
-        <circle cx={cx} cy={cy} r={72} fill="none" stroke="#333" strokeWidth="1" />
+    <div ref={root} data-running={playing && hovered === null}
+      className="process-orbit relative aspect-square w-full max-w-[420px]">
+      <svg viewBox="-18 -18 396 396" className="h-full w-full" role="img"
+        aria-label={`올바로시스템 연동 100%. ${processSteps.map(s => s.title).join(", ")}`}>
+        <circle cx={cx} cy={cy} r={168} fill="none" stroke="#1f7fd6"
+          strokeWidth="1.5" strokeDasharray="2 8" className="orbit-shell" />
+        <circle cx={cx} cy={cy} r={152} fill="none" stroke="#333" />
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="#5e5e5e" strokeDasharray="4 6" />
+        <circle cx={cx} cy={cy} r={72} fill="none" stroke="#333" />
 
-        {/* 진행 호 */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={R}
-          fill="none"
-          stroke="#6cc44f"
-          strokeWidth="2"
-          strokeDasharray={`${(2 * Math.PI * R) / NODES.length - 14} ${2 * Math.PI * R}`}
-          strokeDashoffset={-((2 * Math.PI * R) / NODES.length) * active + 7}
-          transform={`rotate(-90 ${cx} ${cy})`}
-          style={{ transition: "stroke-dashoffset 700ms cubic-bezier(0.16,1,0.3,1)" }}
-        />
-
-        {/* 노드 */}
-        {NODES.map((n, i) => {
-          const a = (i / NODES.length) * Math.PI * 2 - Math.PI / 2;
+        {/* One arc per leg keeps the final handoff clockwise. CSS owns the clock. */}
+        <g transform={`rotate(${active * 360 / count} 180 180)`} pointerEvents="none">
+          <circle cx={cx} cy={cy} r={R} fill="none" stroke="#6cc44f"
+            strokeWidth="2" strokeDasharray={`${2 * Math.PI * R / count - 14} ${2 * Math.PI * R}`}
+            transform="rotate(-90 180 180)" strokeDashoffset={-7} />
+          {hovered === null && (
+            <g key={step} className="orbit-spark"
+              style={{ "--step-angle": `${360 / count}deg` } as React.CSSProperties}
+              onAnimationEnd={() => {
+                setStep(n => (n + 1) % count);
+              }}>
+              <circle cx={cx} cy={cy - R} r="10" fill="#8fec65" opacity=".14" />
+              <circle cx={cx} cy={cy - R} r="5.5" fill="#b3ff93" opacity=".38" />
+              <circle cx={cx} cy={cy - R} r="2.7" fill="#eeffe4" />
+            </g>
+          )}
+        </g>
+        {processSteps.map((n, i) => {
+          const a = i / count * Math.PI * 2 - Math.PI / 2;
           const x = cx + Math.cos(a) * R;
           const y = cy + Math.sin(a) * R;
           const on = i === active;
           return (
-            <g key={n.short}>
+            <g key={n.no}
+              onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(i); }}
+              onPointerLeave={() => setHovered(null)}>
+              <circle cx={x} cy={y} r="18" fill="transparent" />
+              {on && <circle className="orbit-pulse" cx={x} cy={y} r="9" fill="none"
+                stroke="#9bea79" strokeWidth="1.5" pointerEvents="none" />}
               <line
+                pointerEvents="none"
                 x1={cx}
                 y1={cy}
                 x2={x}
@@ -92,7 +95,7 @@ export default function HeroRing() {
                 style={{ transition: "all 500ms ease" }}
               />
               <text
-                x={x + (Math.cos(a) > 0.1 ? 18 : Math.cos(a) < -0.1 ? -18 : 0)}
+                x={x + (Math.cos(a) > 0.1 ? 13 : Math.cos(a) < -0.1 ? -13 : 0)}
                 y={y + (Math.abs(Math.cos(a)) < 0.1 ? (Math.sin(a) > 0 ? 28 : -18) : 4)}
                 textAnchor={Math.cos(a) > 0.1 ? "start" : Math.cos(a) < -0.1 ? "end" : "middle"}
                 fill={on ? "#ffffff" : "#898989"}
@@ -101,7 +104,7 @@ export default function HeroRing() {
                 fontWeight="700"
                 letterSpacing="0.02em"
               >
-                {n.label}
+                {n.title}
               </text>
             </g>
           );
@@ -131,8 +134,6 @@ export default function HeroRing() {
           ALLBARO SYNC
         </text>
       </svg>
-
-      <style>{`@keyframes spin-ring { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
