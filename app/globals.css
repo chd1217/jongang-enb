@@ -317,36 +317,6 @@ body {
   pointer-events: none;
 }
 
-@keyframes orbit-spin {
-  to { transform: rotate(1turn); }
-}
-@keyframes orbit-travel {
-  0%, 8% { transform: rotate(0); }
-  100% { transform: rotate(var(--step-angle)); }
-}
-@keyframes orbit-ripple {
-  from { opacity: .8; transform: scale(.85); }
-  to { opacity: 0; transform: scale(2.35); }
-}
-.orbit-shell, .orbit-spark {
-  transform-box: view-box;
-  transform-origin: center;
-}
-.orbit-shell { animation: orbit-spin 40s linear infinite; }
-.orbit-spark { animation: orbit-travel 1.6s cubic-bezier(.45,0,.45,1) both; }
-.orbit-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: orbit-ripple 1.4s ease-out both;
-}
-.process-orbit[data-running="false"] :is(.orbit-shell, .orbit-spark, .orbit-pulse) {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbit-shell, .orbit-spark, .orbit-pulse { animation: none; }
-  .orbit-spark, .orbit-pulse { display: none; }
-}
-
 @keyframes marquee-x {
   from {
     transform: translate3d(0, 0, 0);
@@ -615,25 +585,18 @@ button.card:focus-visible {
     border-color 0.3s ease;
 }
 
-/* 커스텀 커서 — 커서 아래 배경 밝기에 따라 그린/블루로 전환된다.
-   색상은 Cursor.tsx 가 --c 커스텀 프로퍼티로 주입한다. */
-.cursor-dot {
+/* The cursor keeps its pixel size while it follows the pointer. */
+.cursor-layer {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 9999;
   pointer-events: none;
-  background: var(--c, var(--color-cursor-light));
-  transition: background-color 0.25s ease;
-  will-change: transform;
-}
-.cursor-ring {
-  background: transparent;
-  border: 1px solid var(--c, var(--color-cursor-light));
-  transition: border-color 0.25s ease, border-radius .22s ease;
-}
-html:not(.hide-cursor) .cursor-dot {
   visibility: hidden;
+}
+html.hide-cursor .cursor-layer {
+  visibility: visible;
+  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
