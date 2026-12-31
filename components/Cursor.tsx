@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createOutlineRenderer } from "./cursorOutline";
 
 /** 커서 아래에서 처음 만나는 불투명 배경색을 찾는다. */
 function backdropOf(el: Element | null): [number, number, number] {
@@ -34,6 +35,9 @@ function isDark([r, g, b]: [number, number, number]) {
 const MEDIA = "(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const NATIVE = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
 const ACTION = "a, button, [role=button], [data-cursor]";
+const ENTER_MS = 340;
+const LEAVE_MS = 210;
+const GAP_MS = 50;
 
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
@@ -44,16 +48,16 @@ export default function Cursor() {
     const point = dot.current;
     const outline = ring.current;
     const ctx = outline?.getContext("2d");
-    if (!point || !outline || !ctx || !ctx.roundRect) return;
+    if (!point || !ctx) return;
+    const renderOutline = createOutlineRenderer(ctx);
     const fine = matchMedia(MEDIA);
     const palette = getComputedStyle(root);
     const light = palette.getPropertyValue("--color-cursor-light").trim() || "#40a030";
     const dark = palette.getPropertyValue("--color-cursor-dark").trim() || "#2e8ee0";
 
     let x = 0, y = 0, px = 0, py = 0;
-    let target = 0, progress = 0;
-    let ratio = 0, center = 0;
-    let lastHalf = 0, lastRadius = 0, lastCore = 0;
+    let target = 0, phase = 0, direction = 1, hold = 0;
+    let lastCore = 0;
     let color = light, lastColor = "";
     let visible = false, dirty = false, raf = 0, last = 0;
 
@@ -61,7 +65,7 @@ export default function Cursor() {
       root.classList.remove("hide-cursor");
       cancelAnimationFrame(raf);
       visible = false;
-      raf = last = progress = 0;
+      raf = last = phase = hold = 0;
     };
 
     const draw = (now: number) => {
@@ -77,57 +81,43 @@ export default function Cursor() {
         color = isDark(backdropOf(el)) ? dark : light;
       }
 
-      // Match the preview's 60 Hz easing at any display refresh rate.
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      const follow = 1 - Math.pow(0.71, dt * 60);
+      const dt = last ? Math.min(50, now - last) : 1000 / 60;
+      // A click or a brief gap between links must not start another turn.
+      if (target) {
+        if (phase === 0) direction = x - px < -0.5 ? -1 : 1;
+        hold = GAP_MS;
+        phase = Math.min(1, phase + dt / ENTER_MS);
+      } else {
+        phase = Math.max(0, phase - Math.max(0, dt - hold) / LEAVE_MS);
+        hold = Math.max(0, hold - dt);
+      }
+
+      const follow = 1 - Math.pow(0.71, dt * 0.06);
       px += (x - px) * follow;
       py += (y - py) * follow;
-      progress += (target - progress) * (1 - Math.pow(0.76, dt * 60));
-      const moving = Math.abs(x - px) + Math.abs(y - py) > 0.05 ||
-        Math.abs(target - progress) > 0.001;
-      if (!moving) {
+      if (Math.abs(x - px) + Math.abs(y - py) < 0.05) {
         px = x;
         py = y;
-        progress = target;
       }
+      const moving = px !== x || py !== y || phase !== target;
       last = moving ? now : 0;
 
-      // Keep a small native-resolution surface. Repaint only when its shape or color changes.
+      // The quarter turn eases out slightly ahead of the size transition.
+      const progress = phase * phase * (3 - 2 * phase);
+      const angle = direction * (Math.PI / 2) * phase * phase * (6 - 8 * phase + 3 * phase * phase);
       const d = window.devicePixelRatio || 1;
-      if (d !== ratio) {
-        ratio = d;
-        center = Math.round(25 * d) + 1;
-        outline.width = outline.height = 2 * center;
-        outline.style.width = outline.style.height = `${2 * center / d}px`;
-        lastHalf = lastCore = 0;
-      }
-      const half = Math.round((14 + 11 * progress) * d);
-      const radius = Math.round(half * 0.48 * progress);
-      const core = Math.max(1, Math.round((3 - progress) * d));
-      if (half !== lastHalf || radius !== lastRadius || color !== lastColor) {
-        const weight = Math.max(1, Math.round(d));
-        const edge = center - half + weight / 2;
-        const side = 2 * half - weight;
-        ctx.clearRect(0, 0, outline.width, outline.height);
-        ctx.beginPath();
-        ctx.lineWidth = weight;
-        ctx.strokeStyle = color;
-        ctx.roundRect(edge, edge, side, side, Math.max(0, radius - weight / 2));
-        ctx.stroke();
-        lastHalf = half;
-        lastRadius = radius;
-      }
-      if (core !== lastCore) {
-        point.style.width = point.style.height = `${2 * core / d}px`;
-        lastCore = core;
+      renderOutline(px, py, d, progress, angle, color);
+      const core = Math.max(1, Math.round((6 - 2 * progress) * d));
+      if (core / d !== lastCore) {
+        lastCore = core / d;
+        point.style.width = point.style.height = `${lastCore}px`;
       }
       if (color !== lastColor) {
         point.style.backgroundColor = color;
         lastColor = color;
       }
-      const position = (v: number, offset: number) => (Math.round(v * d) - offset) / d;
-      point.style.transform = `translate3d(${position(x, core)}px,${position(y, core)}px,0)`;
-      outline.style.transform = `translate3d(${position(px, center)}px,${position(py, center)}px,0)`;
+      const position = (v: number) => Math.round(v * d - core / 2) / d;
+      point.style.transform = `translate3d(${position(x)}px,${position(y)}px,0)`;
       if (!visible) {
         root.classList.add("hide-cursor");
         visible = true;
